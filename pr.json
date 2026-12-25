@@ -1,0 +1,7 @@
+{
+ "title": "test: check that messages, errors and common texts exist in all languages",
+ "head": "Slayerp1:fix/341-check-that-messages-errors-and-common",
+ "base": "main",
+ "body": "The interface texts are kept in `translations/en-US`, `da-DK` and `nb-NO`, but nothing checked that the three languages have the same keys. A key missing in one language shows up as its raw name (for example `ERR_FIELD_OUT_OF_RANGE`) for users of that language.\n\n## What changed\n\nAdded `TestTranslationFilesHaveTheSameKeys` to `backend/foundation/i18n/translation_files_test.go`, next to `TestTranslationFilesAreValidYAML`. For `messages.yaml`, `errors.yaml` and `common.yaml` it collects every key path of the en-US file (nested keys joined with `.`, the same way the translation service flattens them) and checks that da-DK and nb-NO have the same keys, and none that en-US lacks. Every missing or extra key is reported separately, so one run lists them all.\n\n## Testing\n\n- `go test ./backend/foundation/i18n/` passes on the current files.\n- Removing `MSG_LOGOUT_SUCCESS` from `translations/da-DK/messages.yaml` and adding a stray key to `translations/nb-NO/common.yaml` makes it fail with:\n  ```\n  da-DK/messages.yaml: missing key messages.MSG_LOGOUT_SUCCESS\n  nb-NO/common.yaml: extra key common.EXTRA_KEY (not in en-US)\n  ```\n  (both changes reverted afterwards)\n- `golangci-lint run` on the package: 0 issues.\n\nCloses #341\n\n🤖 Generated with [Claude Code](https://claude.com/claude-code)",
+ "maintainer_can_modify": true
+}
